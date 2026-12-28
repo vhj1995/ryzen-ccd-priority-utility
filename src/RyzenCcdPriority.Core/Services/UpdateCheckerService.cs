@@ -15,7 +15,7 @@ public sealed class UpdateCheckerService
     private readonly Version _currentVersion;
 
     public UpdateCheckerService(
-        string owner = "vaibhavjltech",
+        string owner = "vhj1995",
         string repo = "ryzen-ccd-priority-utility",
         Version? currentVersion = null,
         HttpMessageHandler? httpMessageHandler = null)

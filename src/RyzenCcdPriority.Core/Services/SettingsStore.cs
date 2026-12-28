@@ -53,7 +53,12 @@ public sealed class SettingsStore
             if (File.Exists(_filePath))
             {
                 var json = File.ReadAllText(_filePath);
-                return JsonSerializer.Deserialize<AppSettings>(json, JsonOptions) ?? new AppSettings();
+                var settings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions) ?? new AppSettings();
+                if (string.Equals(settings.GitHubOwner, "vaibhavjltech", StringComparison.OrdinalIgnoreCase))
+                {
+                    settings.GitHubOwner = "vhj1995";
+                }
+                return settings;
             }
         }
         catch

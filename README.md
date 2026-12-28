@@ -49,9 +49,11 @@ Works dynamically with any dual-CCD / multi-CCD AMD Ryzen processor where each C
 ## Installation
 
 ### Option 1: Windows Installer (Recommended)
-1. Download `RyzenCCDPriorityUtility-Setup-vX.Y.Z.exe` from the [Releases](https://github.com/vaibhavjltech/ryzen-ccd-priority-utility/releases) page.
-2. Run the setup wizard. Choose optional **Start Menu**, **Desktop**, and **Start automatically on Windows startup** options.
-3. To uninstall later, use **Windows Settings → Apps → Installed apps** (you will be asked whether to keep or remove your saved `%AppData%` rules).
+1. Download `RyzenCCDPriorityUtility-Setup-vX.Y.Z.exe` from the [Releases](https://github.com/vhj1995/ryzen-ccd-priority-utility/releases) page.
+2. Run the setup wizard. If a required prerequisite (such as Microsoft Visual C++ 2015–2022 Redistributable x64) is missing, the wizard offers to download and install it automatically.
+3. Choose optional **Start Menu**, **Desktop**, and **Start automatically on Windows startup** options.
+4. **Updating:** Running a newer Setup installer automatically detects the existing installation, closes any running tray instance, updates in place (reusing the previous install folder and shortcuts), and preserves all saved `%AppData%` rules and settings.
+5. To uninstall later, use **Windows Settings → Apps → Installed apps** (you will be asked whether to keep or remove your saved `%AppData%` rules and logs).
 
 ### Option 2: Portable ZIP
 1. Download `RyzenCCDPriorityUtility-Portable-vX.Y.Z-win-x64.zip`.

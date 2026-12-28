@@ -233,7 +233,7 @@ public sealed class CoreTests
         {
           "tag_name": "v1.2.3",
           "name": "Ryzen CCD Priority Utility v1.2.3",
-          "html_url": "https://github.com/vaibhavjltech/ryzen-ccd-priority-utility/releases/tag/v1.2.3"
+          "html_url": "https://github.com/vhj1995/ryzen-ccd-priority-utility/releases/tag/v1.2.3"
         }
         """;
 

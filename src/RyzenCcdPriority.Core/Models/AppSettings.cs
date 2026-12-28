@@ -9,7 +9,7 @@ public sealed class AppSettings
     public bool ShowToastOnRuleApplied { get; set; } = false;
     public bool AutoCheckUpdatesOnStartup { get; set; } = true;
     public bool AutoCheckUpdatesDaily { get; set; } = true;
-    public string GitHubOwner { get; set; } = "vaibhavjltech";
+    public string GitHubOwner { get; set; } = "vhj1995";
     public string GitHubRepo { get; set; } = "ryzen-ccd-priority-utility";
     public DateTimeOffset? LastUpdateCheckAt { get; set; }
     public string? LastNotifiedVersion { get; set; }

@@ -71,7 +71,7 @@ public static class Program
             WinRT.ComWrappersSupport.InitializeComWrappers();
 
             CrashLogger.Step("WinUI.Application.Start", "Starting WinUI 3 message loop");
-            Application.Start(_ =>
+            Application.Start(callbackParams =>
             {
                 var context = new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread());
                 SynchronizationContext.SetSynchronizationContext(context);
