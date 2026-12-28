@@ -1,0 +1,137 @@
+name: Build & Release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "VERSION"
+      - "src/RyzenCcdPriority.App/RyzenCcdPriority.App.csproj"
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Resolve version and tag
+        id: version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -like "refs/tags/v*") {
+            $tag = $env:GITHUB_REF_NAME
+            $ver = $tag.TrimStart('v', 'V')
+          } else {
+            if (Test-Path "VERSION") {
+              $ver = (Get-Content "VERSION" -Raw).Trim()
+            } else {
+              [xml]$csproj = Get-Content "src/RyzenCcdPriority.App/RyzenCcdPriority.App.csproj"
+              $ver = ($csproj.Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1).Trim()
+            }
+            $tag = "v$ver"
+          }
+
+          if ($ver -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Invalid semantic version resolved: '$ver'"
+          }
+
+          Write-Host "Resolved Version: $ver (Tag: $tag)"
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+          # Skip release if tag already exists on a main-branch push
+          $exists = git tag -l $tag
+          if ($exists -and $env:GITHUB_REF -notlike "refs/tags/*") {
+            "skip=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+            Write-Host "Tag $tag already exists. Skipping duplicate release."
+          } else {
+            "skip=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          }
+
+      - name: Restore & run unit tests
+        if: steps.version.outputs.skip != 'true'
+        run: |
+          dotnet restore RyzenCcdPriority.sln
+          dotnet test tests/RyzenCcdPriority.Core.Tests/RyzenCcdPriority.Core.Tests.csproj -c Release --no-restore
+
+      - name: Publish self-contained win-x64 build
+        if: steps.version.outputs.skip != 'true'
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.version.outputs.version }}"
+          dotnet publish src/RyzenCcdPriority.App/RyzenCcdPriority.App.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:Version=$ver `
+            -p:AssemblyVersion="$ver.0" `
+            -p:FileVersion="$ver.0" `
+            -p:WindowsAppSDKSelfContained=true `
+            -o publish/win-x64
+
+      - name: Package portable ZIP
+        if: steps.version.outputs.skip != 'true'
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.version.outputs.version }}"
+          New-Item -ItemType Directory -Force -Path Output | Out-Null
+          $zipPath = "Output/RyzenCCDPriorityUtility-Portable-v$ver-win-x64.zip"
+          Compress-Archive -Path "publish/win-x64/*" -DestinationPath $zipPath -Force
+          Write-Host "Created $zipPath"
+
+      - name: Install Inno Setup
+        if: steps.version.outputs.skip != 'true'
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            throw "Inno Setup compiler not found at $iscc"
+          }
+          "ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Compile Windows Setup Installer (.exe)
+        if: steps.version.outputs.skip != 'true'
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.version.outputs.version }}"
+          & "$env:ISCC" "/DMyAppVersion=$ver" "/DPublishDir=..\publish\win-x64" "installer\setup.iss"
+
+      - name: Create Git tag (when triggered by main version bump)
+        if: steps.version.outputs.skip != 'true' && !startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.version.outputs.tag }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a $tag -m "Release $tag"
+          git push origin $tag
+
+      - name: Publish GitHub Release
+        if: steps.version.outputs.skip != 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: "Ryzen CCD Priority Utility ${{ steps.version.outputs.tag }}"
+          generate_release_notes: true
+          files: |
+            Output/RyzenCCDPriorityUtility-Setup-v${{ steps.version.outputs.version }}.exe
+            Output/RyzenCCDPriorityUtility-Portable-v${{ steps.version.outputs.version }}-win-x64.zip

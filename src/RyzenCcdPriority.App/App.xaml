@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application
+    x:Class="RyzenCcdPriority.App.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:RyzenCcdPriority.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Brand / CCD Semantic Brushes -->
+            <SolidColorBrush x:Key="Ccd0AccentBrush" Color="#F57C00" />
+            <SolidColorBrush x:Key="Ccd0SoftBackgroundBrush" Color="#28F59E0B" />
+            <SolidColorBrush x:Key="Ccd0BorderBrush" Color="#66F59E0B" />
+
+            <SolidColorBrush x:Key="Ccd1AccentBrush" Color="#0284C7" />
+            <SolidColorBrush x:Key="Ccd1SoftBackgroundBrush" Color="#2838BDF8" />
+            <SolidColorBrush x:Key="Ccd1BorderBrush" Color="#6638BDF8" />
+
+            <SolidColorBrush x:Key="AllCcdAccentBrush" Color="#10B981" />
+            <SolidColorBrush x:Key="AllCcdSoftBackgroundBrush" Color="#2410B981" />
+            <SolidColorBrush x:Key="AllCcdBorderBrush" Color="#5510B981" />
+
+            <SolidColorBrush x:Key="ProtectedAccentBrush" Color="#94A3B8" />
+            <SolidColorBrush x:Key="ProtectedSoftBackgroundBrush" Color="#2894A3B8" />
+            <SolidColorBrush x:Key="ProtectedBorderBrush" Color="#5594A3B8" />
+
+            <SolidColorBrush x:Key="CustomAccentBrush" Color="#A855F7" />
+            <SolidColorBrush x:Key="CustomSoftBackgroundBrush" Color="#28A855F7" />
+
+            <!-- Shared Typography & Card Styles -->
+            <Style x:Key="SectionCardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+
+            <Style x:Key="StatusPillStyle" TargetType="Border">
+                <Setter Property="CornerRadius" Value="4" />
+                <Setter Property="Padding" Value="8,3" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

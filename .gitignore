@@ -1,0 +1,37 @@
+# Build outputs
+bin/
+obj/
+publish/
+Output/
+out/
+dist/
+
+# Visual Studio & IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+*.log
+*.nupkg
+*.snupkg
+*.msix
+*.appx
+*.appxbundle
+*.msixbundle
+
+# Test results
+TestResults/
+coverage/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Temporary / scratch
+*.tmp
+*.bak

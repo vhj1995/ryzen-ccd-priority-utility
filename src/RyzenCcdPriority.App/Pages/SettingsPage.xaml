@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="RyzenCcdPriority.App.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="Transparent">
+
+    <ScrollViewer Padding="20,10,20,24">
+        <StackPanel Spacing="14" MaxWidth="820" HorizontalAlignment="Left">
+            <!-- Header -->
+            <StackPanel Spacing="3">
+                <TextBlock Text="Settings" FontSize="24" FontWeight="SemiBold" />
+                <TextBlock Text="Configure startup behavior, background watcher, appearance, and updates."
+                           FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+
+            <!-- Background & Startup Card -->
+            <Border Style="{StaticResource SectionCardStyle}">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Background &amp; Windows Startup" FontSize="15" FontWeight="SemiBold" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Minimize to system tray on close" FontWeight="Medium" />
+                            <TextBlock Text="Keep the background auto-apply watcher running quietly in the notification area."
+                                       FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="MinimizeToTrayToggle" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="MinimizeToTrayToggle_Toggled" />
+                    </Grid>
+
+                    <MenuFlyoutSeparator />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Start automatically on Windows startup" FontWeight="Medium" />
+                            <TextBlock Text="Registers HKCU\...\Run with --minimized so the utility starts directly in the tray."
+                                       FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="StartupToggle" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="StartupToggle_Toggled" />
+                    </Grid>
+
+                    <MenuFlyoutSeparator />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Auto-apply saved CCD rules on launch" FontWeight="Medium" />
+                            <TextBlock x:Name="WatcherInfoText" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="AutoApplyToggle" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="AutoApplyToggle_Toggled" />
+                    </Grid>
+
+                    <MenuFlyoutSeparator />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Show toast notification when a rule auto-applies" FontWeight="Medium" />
+                            <TextBlock Text="Display a notification each time a background process receives its saved CCD mask."
+                                       FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <ToggleSwitch x:Name="RuleToastToggle" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="RuleToastToggle_Toggled" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Updates Card -->
+            <Border Style="{StaticResource SectionCardStyle}">
+                <StackPanel Spacing="14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Updates" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock x:Name="CurrentVersionText" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+
+                        <Border x:Name="UpdateStatusBadge" Grid.Column="1" CornerRadius="4" Padding="8,3" BorderThickness="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="UpdateStatusBadgeText" FontSize="11.5" FontWeight="SemiBold" />
+                        </Border>
+                    </Grid>
+
+                    <TextBlock x:Name="UpdateMessageText" FontSize="12.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Name="LastCheckedText" FontSize="11.5" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button x:Name="CheckUpdatesButton" Style="{StaticResource AccentButtonStyle}" Click="CheckUpdates_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE895;" FontSize="13" />
+                                <TextBlock x:Name="CheckUpdatesButtonText" Text="Check for Updates" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="OpenDownloadButton" Visibility="Collapsed" Click="OpenDownload_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE896;" FontSize="13" />
+                                <TextBlock x:Name="OpenDownloadButtonText" Text="Open Release Page" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="SimulateUpdateButton" Click="SimulateUpdate_Click" ToolTipService.ToolTip="Test Windows toast notification and browser launch with a simulated newer version">
+                            <TextBlock Text="Test Update Toast" />
+                        </Button>
+                    </StackPanel>
+
+                    <MenuFlyoutSeparator />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Automatically check for updates on startup" VerticalAlignment="Center" />
+                        <ToggleSwitch x:Name="AutoUpdateStartupToggle" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="AutoUpdateStartupToggle_Toggled" />
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Check once every 24 hours in the background" VerticalAlignment="Center" />
+                        <ToggleSwitch x:Name="AutoUpdateDailyToggle" Grid.Column="1" OnContent="" OffContent="" MinWidth="0" Toggled="AutoUpdateDailyToggle_Toggled" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Appearance & Elevation Card -->
+            <Border Style="{StaticResource SectionCardStyle}">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="Appearance &amp; Permissions" FontSize="15" FontWeight="SemiBold" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="App theme" FontWeight="Medium" />
+                            <TextBlock Text="Matches Windows 11 system theme by default with Mica backdrop."
+                                       FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <ComboBox x:Name="ThemeCombo" Grid.Column="1" Width="170" SelectionChanged="ThemeCombo_SelectionChanged">
+                            <ComboBoxItem Content="Use system setting" Tag="Default" />
+                            <ComboBoxItem Content="Dark" Tag="Dark" />
+                            <ComboBoxItem Content="Light" Tag="Light" />
+                        </ComboBox>
+                    </Grid>
+
+                    <MenuFlyoutSeparator />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Administrator privileges" FontWeight="Medium" />
+                            <TextBlock x:Name="ElevationStatusText" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                        <Button x:Name="RestartAdminButton" Grid.Column="1" Click="RestartAdmin_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE7EF;" FontSize="13" />
+                                <TextBlock Text="Restart as Admin" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Safety & Data Paths Card -->
+            <Border Style="{StaticResource SectionCardStyle}">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Safety &amp; Storage" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="Critical Windows processes (System, csrss.exe, wininit.exe, lsass.exe, services.exe, dwm.exe) are strictly blocked from affinity modification. Anti-cheat and protected processes are skipped gracefully without crashing."
+                               TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Name="DataPathText" FontSize="11.5" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
