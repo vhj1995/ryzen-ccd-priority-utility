@@ -16,9 +16,9 @@
     <EnableMsixTooling>false</EnableMsixTooling>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
     <Product>Ryzen CCD Priority Utility</Product>
     <Company>Ryzen CCD Priority Utility</Company>
     <Description>Lightweight Windows 11 utility to detect AMD Ryzen multi-CCD topology and assign process affinity to CCD0, CCD1, or All CCDs.</Description>
