@@ -22,6 +22,7 @@
     <Product>Ryzen CCD Priority Utility</Product>
     <Company>Ryzen CCD Priority Utility</Company>
     <Description>Lightweight Windows 11 utility to detect AMD Ryzen multi-CCD topology and assign process affinity to CCD0, CCD1, or All CCDs.</Description>
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <WinUISDKReferences>false</WinUISDKReferences>
   </PropertyGroup>
 

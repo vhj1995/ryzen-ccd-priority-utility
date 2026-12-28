@@ -265,6 +265,50 @@ public sealed class CoreTests
         Assert.Equal(UpdateStatus.Offline, offlineRes.Status);
     }
 
+    [Fact]
+    public void CrashLogger_WritesBreadcrumbsAndCrashReport()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), $"ryzen-ccd-logs-{Guid.NewGuid():N}");
+        try
+        {
+            CrashLogger.Initialize(tempDir);
+            CrashLogger.Step("Test.Init", "Preparing synthetic test");
+            var reportPath = CrashLogger.WriteCrashReport(
+                "Test.Stage",
+                new InvalidOperationException("Boom", new ArgumentException("Inner detail")),
+                "Unit test context");
+
+            Assert.True(File.Exists(reportPath));
+            var content = File.ReadAllText(reportPath);
+            Assert.Contains("Test.Stage", content);
+            Assert.Contains("Test.Init", content);
+            Assert.Contains("InvalidOperationException", content);
+            Assert.Contains("Inner detail", content);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+                Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void PrerequisiteChecker_FlagsMissingRuntimeFilesInEmptyDirectory()
+    {
+        var emptyDir = Path.Combine(Path.GetTempPath(), $"ryzen-ccd-empty-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(emptyDir);
+        try
+        {
+            var report = PrerequisiteChecker.Check(emptyDir);
+            Assert.False(report.AllRequiredSatisfied);
+            Assert.Contains(report.RequiredIssues, i => i.Id == "winui-runtime-files");
+        }
+        finally
+        {
+            Directory.Delete(emptyDir, recursive: true);
+        }
+    }
+
     private sealed class StubHandler : HttpMessageHandler
     {
         private readonly Func<HttpRequestMessage, HttpResponseMessage> _handler;

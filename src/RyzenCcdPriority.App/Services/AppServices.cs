@@ -28,11 +28,14 @@ public sealed class AppServices
             a.Equals("-m", StringComparison.OrdinalIgnoreCase));
 
         IsAdministrator = ElevationHelper.IsAdministrator();
+        CrashLogger.Step("AppServices.Settings", "Loading settings and rules");
         SettingsStore = new SettingsStore();
         RuleStore = new RuleStore();
 
+        CrashLogger.Step("AppServices.Topology", "Detecting CPU CCD topology via GetLogicalProcessorInformationEx");
         var detector = new TopologyDetector();
         Topology = detector.Detect();
+        CrashLogger.SetCpuSummary($"{Topology.CpuName} | {Topology.TotalPhysicalCores}C/{Topology.TotalLogicalProcessors}T | {Topology.Ccds.Count} CCD(s) | Groups: {Topology.ProcessorGroupCount} | Source: {Topology.DetectionSource}");
         AffinityService = new AffinityService(Topology);
 
         WatcherService = new ProcessWatcherService(

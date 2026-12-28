@@ -46,6 +46,7 @@ public sealed partial class SettingsPage : Page
         WatcherInfoText.Text = $"Active watcher mode: {_services.WatcherService.WatcherMode}";
         CurrentVersionText.Text = $"Current version: v{_services.UpdateChecker.CurrentVersionDisplay}  ·  Repo: {s.GitHubOwner}/{s.GitHubRepo}";
         DataPathText.Text = $"Rules & settings directory: {AppPaths.DataDirectory}";
+        LogsPathText.Text = $"Diagnostic logs directory: {CrashLogger.LogsDirectory}";
 
         ThemeCombo.SelectedIndex = s.ThemePreference switch
         {
@@ -234,6 +235,50 @@ public sealed partial class SettingsPage : Page
         if (ElevationHelper.TryRestartAsAdmin())
         {
             ((App)Application.Current).ShutdownCompletely();
+        }
+    }
+
+    private void OpenLogsFolder_Click(object sender, RoutedEventArgs e)
+    {
+        CrashLogger.OpenLogsFolder();
+    }
+
+    private async void CheckPrerequisites_Click(object sender, RoutedEventArgs e)
+    {
+        var report = await Task.Run(() => PrerequisiteChecker.Check());
+        var lines = new List<string>();
+        if (report.AllRequiredSatisfied)
+        {
+            lines.Add("All required prerequisites are installed.");
+        }
+        else
+        {
+            lines.Add("Missing required prerequisite(s):");
+            foreach (var issue in report.RequiredIssues)
+                lines.Add($"• {issue.Name}\n  {issue.Reason}");
+        }
+
+        if (report.RecommendedIssues.Count > 0)
+        {
+            lines.Add("\nRecommended:");
+            foreach (var issue in report.RecommendedIssues)
+                lines.Add($"• {issue.Name}\n  {issue.Reason}");
+        }
+
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = report.AllRequiredSatisfied ? "Prerequisites Verified" : "Missing Prerequisites",
+            Content = string.Join("\n", lines),
+            CloseButtonText = "OK",
+            PrimaryButtonText = report.AllRequiredSatisfied ? null : "Download Missing"
+        };
+
+        var result = await dialog.ShowAsync();
+        if (result == ContentDialogResult.Primary)
+        {
+            foreach (var issue in report.RequiredIssues)
+                UpdateCheckerService.OpenReleaseInBrowser(issue.DownloadUrl);
         }
     }
 }

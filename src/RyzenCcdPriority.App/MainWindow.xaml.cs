@@ -27,11 +27,18 @@ public sealed partial class MainWindow : Window
         _services = services;
         ShowWindowCommand = new RelayCommand(RestoreFromTray);
 
+        CrashLogger.Step("MainWindow.InitializeComponent", "Parsing MainWindow.xaml");
         InitializeComponent();
 
+        CrashLogger.Step("MainWindow.ConfigureWindow", "Configuring window size, icon, and title bar");
         ConfigureWindow();
+
+        CrashLogger.Step("MainWindow.ConfigureBackdrop", "Configuring Mica/Acrylic backdrop");
         ConfigureBackdrop();
+
+        CrashLogger.Step("MainWindow.ConfigureTrayIcon", "Initializing system tray icon");
         ConfigureTrayIcon();
+
         ConfigureHeaderBadges();
 
         _services.UpdateResultChanged += (_, res) =>
@@ -39,6 +46,7 @@ public sealed partial class MainWindow : Window
             DispatcherQueue.TryEnqueue(() => UpdateHeaderForUpdateResult(res));
         };
 
+        CrashLogger.Step("MainWindow.NavigateInitial", "Navigating to ProcessesPage");
         NavView.SelectedItem = NavView.MenuItems[0];
     }
 
@@ -76,9 +84,9 @@ public sealed partial class MainWindow : Window
                 SystemBackdrop = new DesktopAcrylicBackdrop();
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // Fallback to solid theme background if compositor backdrop unavailable.
+            CrashLogger.LogWarning("MainWindow.Backdrop", $"System backdrop unavailable, using solid theme background: {ex.Message}");
         }
     }
 
@@ -91,11 +99,15 @@ public sealed partial class MainWindow : Window
             {
                 TrayIcon.Icon = new System.Drawing.Icon(iconPath);
             }
+            else
+            {
+                CrashLogger.LogWarning("MainWindow.Tray", $"Tray icon missing at {iconPath}");
+            }
             TrayIcon.ForceCreate(enablesEfficiencyMode: false);
         }
-        catch
+        catch (Exception ex)
         {
-            // Tray initialization may fail silently on headless/restricted sessions.
+            CrashLogger.LogWarning("MainWindow.Tray", $"Tray initialization failed (app will continue without tray icon): {ex.Message}");
         }
 
         TrayAdminItem.Visibility = _services.IsAdministrator ? Visibility.Collapsed : Visibility.Visible;
