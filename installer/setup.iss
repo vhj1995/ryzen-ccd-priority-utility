@@ -4,7 +4,7 @@
 ;   ISCC.exe /DMyAppVersion=1.0.0 /DPublishDir=..\publish\win-x64 installer\setup.iss
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.1"
+  #define MyAppVersion "1.0.2"
 #endif
 
 #ifndef PublishDir

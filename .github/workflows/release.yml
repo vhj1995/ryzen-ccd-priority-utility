@@ -87,6 +87,15 @@ jobs:
             -p:WindowsAppSDKSelfContained=true `
             -o publish/win-x64
 
+          # Guard against missing unpackaged WinUI 3 XAML resource index (causes XamlParseException 0x802B000A)
+          foreach ($req in @("RyzenCcdPriority.exe", "RyzenCcdPriority.pri", "Microsoft.UI.Xaml.dll", "Microsoft.WindowsAppRuntime.dll", "Assets/app.ico", "Assets/app.png")) {
+            $path = Join-Path "publish/win-x64" $req
+            if (-not (Test-Path $path)) {
+              throw "Publish verification failed: missing required file '$path'"
+            }
+          }
+          Write-Host "Verified all required publish artifacts exist (including RyzenCcdPriority.pri)."
+
       - name: Package portable ZIP
         if: steps.version.outputs.skip != 'true'
         shell: pwsh

@@ -178,7 +178,8 @@ public static class PrerequisiteChecker
         var required = new[]
         {
             "Microsoft.UI.Xaml.dll",
-            "Microsoft.WindowsAppRuntime.dll"
+            "Microsoft.WindowsAppRuntime.dll",
+            "RyzenCcdPriority.pri"
         };
 
         var missing = new List<string>();

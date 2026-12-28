@@ -16,9 +16,9 @@
     <EnableMsixTooling>false</EnableMsixTooling>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.1</Version>
-    <AssemblyVersion>1.0.1.0</AssemblyVersion>
-    <FileVersion>1.0.1.0</FileVersion>
+    <Version>1.0.2</Version>
+    <AssemblyVersion>1.0.2.0</AssemblyVersion>
+    <FileVersion>1.0.2.0</FileVersion>
     <Product>Ryzen CCD Priority Utility</Product>
     <Company>Ryzen CCD Priority Utility</Company>
     <Description>Lightweight Windows 11 utility to detect AMD Ryzen multi-CCD topology and assign process affinity to CCD0, CCD1, or All CCDs.</Description>
@@ -42,4 +42,13 @@
     <Content Include="..\..\assets\app.png" Link="Assets\app.png" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\assets\app.svg" Link="Assets\app.svg" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <!-- Unpackaged WinUI 3: ensure compiled XAML/resource PRI (RyzenCcdPriority.pri) is ALWAYS copied on dotnet publish. -->
+  <Target Name="CopyAppPriToPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <_AppPriFiles Include="$(OutputPath)$(AssemblyName).pri" Condition="Exists('$(OutputPath)$(AssemblyName).pri')" />
+      <_AppPriFiles Include="$(OutputPath)resources.pri" Condition="Exists('$(OutputPath)resources.pri')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_AppPriFiles)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+  </Target>
 </Project>
